@@ -21,6 +21,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'whatsapp',
+        'google_id',
+        'role',
     ];
 
     /**
@@ -50,5 +53,20 @@ class User extends Authenticatable
     public function transactions()
     {
         return $this->hasMany(\App\Models\Transaction::class);
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(\App\Models\Order::class, 'staff_id');
+    }
+
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isStaff()
+    {
+        return $this->role === 'staff' || $this->role === 'admin';
     }
 }

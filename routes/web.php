@@ -5,6 +5,8 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\WalletController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\Auth\GoogleController;
 
 // Route halaman utama
 Route::get('/', [OrderController::class, 'index']);
@@ -120,5 +122,21 @@ Route::get('/redirect', function () {
 
     return redirect('/user');
 })->middleware('auth');
+
+// Google OAuth routes
+Route::get('/auth/google', [GoogleController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('/auth/google/callback', [GoogleController::class, 'handleGoogleCallback']);
+
+// Invoice routes
+Route::middleware(['auth'])->group(function () {
+    Route::resource('invoices', InvoiceController::class);
+    Route::post('/invoices/{invoice}/send-whatsapp', [InvoiceController::class, 'sendWhatsApp'])->name('invoices.send-whatsapp');
+    Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'downloadPdf'])->name('invoices.pdf');
+});
+
+// Admin invoice routes
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/invoices', [InvoiceController::class, 'index'])->name('admin.invoices');
+});
 
 require __DIR__ . '/auth.php';
