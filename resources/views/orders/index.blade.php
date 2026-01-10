@@ -11,7 +11,7 @@
                     <h1 class="text-4xl font-extrabold text-gray-900 mb-2">Data Order Laundry</h1>
                     <p class="text-gray-600">Kelola semua pesanan laundry Anda</p>
                 </div>
-                <a href="{{ route('orders.create') }}"
+                <a href="{{ route('admin.orders.create') }}"
                     class="mt-4 md:mt-0 inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
                     <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
@@ -42,7 +42,7 @@
                 </svg>
                 <h3 class="text-xl font-semibold text-gray-700 mb-2">Belum ada order</h3>
                 <p class="text-gray-500 mb-6">Mulai tambahkan order baru untuk melihat data di sini</p>
-                <a href="{{ route('orders.create') }}"
+                <a href="{{ route('admin.orders.create') }}"
                     class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors">
                     <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
@@ -106,14 +106,14 @@
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm">
                                 <div class="flex items-center space-x-2">
-                                    <a href="{{ route('orders.edit', $order->id) }}"
+                                    <a href="{{ route('admin.orders.edit', $order->id) }}"
                                         class="inline-flex items-center px-3 py-1.5 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-lg transition-colors">
                                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                         </svg>
                                         Edit
                                     </a>
-                                    <form action="{{ route('orders.destroy', $order->id) }}" method="POST" class="inline-block"
+                                    <form action="{{ route('admin.orders.destroy', $order->id) }}" method="POST" class="inline-block"
                                         onsubmit="return confirm('Yakin ingin menghapus order ini?')">
                                         @csrf
                                         @method('DELETE')
@@ -127,7 +127,7 @@
                                     </form>
                                 </div>
                                 <div class="mt-2 flex flex-col space-y-1">
-                                    <a href="{{ route('orders.notify.done', $order->id) }}"
+                                    <a href="{{ route('admin.orders.notify.done', $order->id) }}"
                                         class="inline-flex items-center px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg transition-colors">
                                         <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                                             <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
@@ -135,7 +135,7 @@
                                         </svg>
                                         Kirim Notif Selesai
                                     </a>
-                                    <a href="{{ route('orders.notify.pickup', $order->id) }}"
+                                    <a href="{{ route('admin.orders.notify.pickup', $order->id) }}"
                                         class="inline-flex items-center px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition-colors">
                                         <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                                             <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>

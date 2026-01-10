@@ -8,16 +8,21 @@ use App\Http\Controllers\WalletController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\Auth\GoogleController;
 
-// Route halaman utama
-Route::get('/', [OrderController::class, 'index']);
+/*
+|--------------------------------------------------------------------------
+| PUBLIC ROUTES (Tanpa Login)
+|--------------------------------------------------------------------------
+*/
 
-Route::get('/profil-usaha', function () {
-    return view('profil');
-})->name('profil');
-
+// Landing Page
 Route::get('/', function () {
     return view('welcome_laundry');
 })->name('home');
+
+// Info Pages
+Route::get('/profil-usaha', function () {
+    return view('profil');
+})->name('profil');
 
 Route::get('/layanan', function () {
     return view('layanan');
@@ -27,87 +32,23 @@ Route::get('/harga', function () {
     return view('harga');
 })->name('harga');
 
+// Tracking Order (Public - bisa tanpa login)
 Route::get('/tracking/{id}', [OrderController::class, 'tracking'])->name('orders.tracking');
 
-// Route dashboard Breeze
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+/*
+|--------------------------------------------------------------------------
+| GOOGLE OAUTH
+|--------------------------------------------------------------------------
+*/
 
-// CRUD Orders (hanya bisa diakses jika login)
-Route::middleware(['auth'])->group(function () {
+Route::get('/auth/google', [GoogleController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('/auth/google/callback', [GoogleController::class, 'handleGoogleCallback']);
 
-    // Read
-    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-
-    // Create
-    Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
-    Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
-
-    // Update
-    Route::get('/orders/{id}/edit', [OrderController::class, 'edit'])->name('orders.edit');
-    Route::put('/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
-
-    // Delete
-    Route::delete('/orders/{id}', [OrderController::class, 'destroy'])->name('orders.destroy');
-});
-
-Route::middleware(['auth'])->group(function () {
-    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
-    Route::get('/transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
-    Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
-});
-
-
-// Route Profile (standar bawaan breeze)
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
-Route::get('/orders/{id}/notify-done', [OrderController::class, 'notifyDone'])
-    ->name('orders.notify.done');
-
-Route::get('/orders/{id}/notify-pickup', [OrderController::class, 'notifyPickup'])
-    ->name('orders.notify.pickup');
-
-// Dashboard Admin
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/admin', function () {
-        return view('admin.dashboard');
-    });
-
-    Route::resource('orders', OrderController::class);
-    Route::resource('transactions', TransactionController::class);
-});
-
-// Dashboard User
-Route::middleware(['auth'])->group(function () {
-    Route::get('/user', function () {
-        return view('user.dashboard');
-    });
-
-    Route::get('/order/tracking/{id}', [OrderController::class, 'tracking']);
-});
-
-// wallet & transaction for authenticated users
-Route::middleware('auth')->group(function () {
-    Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
-    Route::get('/wallet/topup', [WalletController::class, 'topupForm'])->name('wallet.topup.form');
-    Route::post('/wallet/topup', [WalletController::class, 'topup'])->name('wallet.topup');
-
-    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
-    Route::get('/transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
-    Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
-});
-
-// admin routes
-Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
-    Route::get('/transactions', [TransactionController::class, 'adminIndex'])->name('admin.transactions');
-    Route::post('/transactions/{id}/approve', [TransactionController::class, 'approve'])->name('admin.transactions.approve');
-    Route::post('/transactions/{id}/reject', [TransactionController::class, 'reject'])->name('admin.transactions.reject');
-});
+/*
+|--------------------------------------------------------------------------
+| REDIRECT AFTER LOGIN (Role-based)
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/redirect', function () {
     $user = auth()->user();
@@ -116,27 +57,82 @@ Route::get('/redirect', function () {
         return redirect('/login');
     }
 
-    if ($user->role === 'admin') {
-        return redirect('/admin');
+    // Admin & Staff ke dashboard admin
+    if ($user->role === 'admin' || $user->role === 'staff') {
+        return redirect('/admin/dashboard');
     }
 
-    return redirect('/user');
-})->middleware('auth');
+    // User biasa ke dashboard user
+    return redirect('/dashboard');
+})->middleware('auth')->name('redirect');
 
-// Google OAuth routes
-Route::get('/auth/google', [GoogleController::class, 'redirectToGoogle'])->name('auth.google');
-Route::get('/auth/google/callback', [GoogleController::class, 'handleGoogleCallback']);
+/*
+|--------------------------------------------------------------------------
+| USER ROUTES (Login Required)
+|--------------------------------------------------------------------------
+*/
 
-// Invoice routes
 Route::middleware(['auth'])->group(function () {
+
+    // Dashboard User
+    Route::get('/dashboard', function () {
+        return view('user.dashboard');
+    })->name('dashboard');
+
+    // Profile User
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Wallet User
+    Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
+    Route::get('/wallet/topup', [WalletController::class, 'topupForm'])->name('wallet.topup.form');
+    Route::post('/wallet/topup', [WalletController::class, 'topup'])->name('wallet.topup');
+
+    // Transactions User
+    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('/transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
+    Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
+
+    // User bisa lihat order mereka sendiri (optional - jika mau dibuat fitur ini)
+    // Route::get('/my-orders', [OrderController::class, 'myOrders'])->name('my.orders');
+});
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN & STAFF ROUTES (Admin/Staff Only)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+
+    // Dashboard Admin
+    Route::get('/dashboard', function () {
+        return view('admin.dashboard');
+    })->name('dashboard');
+
+    // Orders Management (CRUD)
+    Route::resource('orders', OrderController::class);
+
+    // Notifikasi WhatsApp
+    Route::get('/orders/{id}/notify-done', [OrderController::class, 'notifyDone'])->name('orders.notify.done');
+    Route::get('/orders/{id}/notify-pickup', [OrderController::class, 'notifyPickup'])->name('orders.notify.pickup');
+
+    // Invoices Management
     Route::resource('invoices', InvoiceController::class);
     Route::post('/invoices/{invoice}/send-whatsapp', [InvoiceController::class, 'sendWhatsApp'])->name('invoices.send-whatsapp');
     Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'downloadPdf'])->name('invoices.pdf');
+
+    // Transactions Admin (approve/reject)
+    Route::get('/transactions', [TransactionController::class, 'adminIndex'])->name('transactions.index');
+    Route::post('/transactions/{id}/approve', [TransactionController::class, 'approve'])->name('transactions.approve');
+    Route::post('/transactions/{id}/reject', [TransactionController::class, 'reject'])->name('transactions.reject');
 });
 
-// Admin invoice routes
-Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
-    Route::get('/invoices', [InvoiceController::class, 'index'])->name('admin.invoices');
-});
+/*
+|--------------------------------------------------------------------------
+| AUTH ROUTES (Login, Register, etc.)
+|--------------------------------------------------------------------------
+*/
 
 require __DIR__ . '/auth.php';

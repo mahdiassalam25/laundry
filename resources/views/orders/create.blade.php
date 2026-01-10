@@ -6,7 +6,7 @@
 
         <!-- Header -->
         <div class="mb-8">
-            <a href="{{ route('orders.index') }}" class="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4">
+            <a href="{{ route('admin.orders.index') }}" class="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
@@ -37,7 +37,7 @@
 
         <!-- Form Card -->
         <div class="bg-white rounded-xl shadow-lg p-8">
-            <form action="{{ route('orders.store') }}" method="POST">
+            <form action="{{ route('admin.orders.store') }}" method="POST">
                 @csrf
 
                 <div class="space-y-6">
@@ -181,7 +181,7 @@
 
                 <!-- Form Actions -->
                 <div class="flex items-center justify-end space-x-4 mt-8 pt-6 border-t-2 border-gray-200">
-                    <a href="{{ route('orders.index') }}"
+                    <a href="{{ route('admin.orders.index') }}"
                         class="px-6 py-3 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold rounded-lg transition-colors">
                         Batal
                     </a>
