@@ -1,30 +1,45 @@
-public function up(): void
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
 {
-Schema::create('transactions', function (Blueprint $table) {
-$table->id();
-$table->uuid('uuid')->unique();
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('transactions', function (Blueprint $table) {
+            $table->id();
+            $table->uuid('uuid')->unique();
 
-// relasi user
-$table->foreignId('user_id')
-->constrained('users')
-->onDelete('cascade');
+            // relasi user
+            $table->foreignId('user_id')
+                ->constrained('users')
+                ->onDelete('cascade');
 
-// relasi target user
-$table->foreignId('target_user_id')
-->nullable()
-->constrained('users')
-->onDelete('set null');
+            // relasi target user
+            $table->foreignId('target_user_id')
+                ->nullable()
+                ->constrained('users')
+                ->onDelete('set null');
 
-$table->enum('type', ['debit', 'credit']);
-$table->decimal('amount', 15, 2);
-$table->string('currency')->default('IDR');
-$table->string('status')->default('pending');
-$table->text('notes')->nullable();
-$table->timestamps();
-});
-}
+            $table->enum('type', ['debit', 'credit']);
+            $table->decimal('amount', 15, 2);
+            $table->string('currency')->default('IDR');
+            $table->string('status')->default('pending');
+            $table->text('notes')->nullable();
+            $table->timestamps();
+        });
+    }
 
-public function down(): void
-{
-Schema::dropIfExists('transactions');
-}
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('transactions');
+    }
+};
