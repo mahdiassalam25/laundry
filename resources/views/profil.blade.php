@@ -86,10 +86,11 @@
                     </div>
                     <h3 class="text-2xl font-bold">Hubungi Kami</h3>
                 </div>
-                <p class="text-white text-opacity-90 mb-3 text-lg">Telepon / WhatsApp</p>
-                <a href="tel:081234567890" class="text-3xl font-bold hover:text-green-100 transition-colors">
-                    0812-3456-7890
+                <p class="text-white text-opacity-90 mb-3 text-lg">WhatsApp</p>
+                <a href="https://wa.me/6285328901924" target="_blank" class="text-3xl font-bold hover:text-green-100 transition-colors block">
+                    +62 853-2890-1924
                 </a>
+                <p class="text-sm text-green-100 mt-2">Klik untuk chat langsung</p>
             </div>
 
             <!-- Location Card -->
